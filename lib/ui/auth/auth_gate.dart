@@ -73,9 +73,6 @@ class _AuthGateState extends State<AuthGate> {
       );
       return null;
     } on FirebaseAuthException catch (error) {
-      // Firebase Auth can persist the session even when the request reports a
-      // late error. If the requested account is now active, let AuthGate route
-      // into the app instead of showing a misleading login failure.
       final activeEmail = _auth.currentUser?.email?.trim().toLowerCase();
       if (activeEmail == email.trim().toLowerCase()) return null;
       return switch (error.code) {

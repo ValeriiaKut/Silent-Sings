@@ -149,7 +149,8 @@ class _Ex1View extends StatelessWidget {
             Positioned(
               left: 12,
               right: 12,
-              bottom: isHardLevel ? 20 : 8,
+              bottom: MediaQuery.paddingOf(context).bottom +
+                  (isHardLevel ? 20 : 32),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxHeight: MediaQuery.sizeOf(context).height * .34,

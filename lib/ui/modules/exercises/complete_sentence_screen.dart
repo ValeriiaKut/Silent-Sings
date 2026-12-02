@@ -42,6 +42,8 @@ class _Ex4View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeTop = MediaQuery.paddingOf(context).top;
+
     return MultiBlocListener(
       listeners: [
         BlocListener<LevelBloc, LevelState>(
@@ -91,7 +93,7 @@ class _Ex4View extends StatelessWidget {
               child: Image.asset(MyImages.background, fit: BoxFit.cover),
             ),
             LevelHeader(
-              top: 0,
+              top: safeTop + 4,
               onBack: () {
                 Navigator.pushReplacement(
                   context,
@@ -101,11 +103,11 @@ class _Ex4View extends StatelessWidget {
                 );
               },
             ),
-            const Positioned(
-              top: 55,
+            Positioned(
+              top: safeTop + 64,
               left: 16,
               right: 16,
-              child: Column(
+              child: const Column(
                 children: [
                   _OutlinedText(
                     text: 'RESTORE THE INSCRIPTION',

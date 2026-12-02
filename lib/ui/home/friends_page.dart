@@ -7,6 +7,8 @@ import 'package:handle_hero/bloc/home/home_bloc.dart';
 import 'package:handle_hero/bloc/home/home_event.dart';
 import 'package:handle_hero/utils/my_images.dart';
 import 'package:handle_hero/widgets/treasure_ui.dart';
+import 'package:handle_hero/ui/home/friends_widgets/player_result.dart';
+import 'package:handle_hero/ui/home/friends_widgets/request_section.dart';
 
 class FriendsPage extends StatefulWidget {
   const FriendsPage({
@@ -387,7 +389,7 @@ class _FriendsPageState extends State<FriendsPage> {
                     ],
                     if (_result != null) ...[
                       const SizedBox(height: 16),
-                      _PlayerResult(
+                      FriendPlayerResult(
                         name: (_result!.data()?['name'] as String?) ?? 'Player',
                         id: _result!.id,
                         submitting: _submitting,
@@ -408,7 +410,7 @@ class _FriendsPageState extends State<FriendsPage> {
               if (_loadingData)
                 const Center(child: CircularProgressIndicator())
               else ...[
-                _RequestSection(
+                FriendRequestSection(
                   title: 'YOUR FRIENDS',
                   emptyText: 'Accepted friends will appear here.',
                   requests: accepted,
@@ -421,7 +423,7 @@ class _FriendsPageState extends State<FriendsPage> {
                   onGift: (friendId) => _sendGift(friendId),
                 ),
                 const SizedBox(height: 16),
-                _RequestSection(
+                FriendRequestSection(
                   title: 'FRIEND REQUESTS',
                   emptyText: 'No incoming requests.',
                   requests: pendingIncoming,
@@ -432,7 +434,7 @@ class _FriendsPageState extends State<FriendsPage> {
                   incoming: true,
                 ),
                 const SizedBox(height: 16),
-                _RequestSection(
+                FriendRequestSection(
                   title: 'SENT REQUESTS',
                   emptyText: 'No pending requests sent.',
                   requests: pendingOutgoing,
@@ -449,174 +451,4 @@ class _FriendsPageState extends State<FriendsPage> {
       ],
     );
   }
-}
-
-class _RequestSection extends StatelessWidget {
-  const _RequestSection({
-    required this.title,
-    required this.emptyText,
-    required this.requests,
-    required this.currentUserId,
-    required this.submitting,
-    required this.onAccept,
-    required this.onDecline,
-    required this.incoming,
-    this.accepted = false,
-    this.onGift,
-  });
-
-  final String title;
-  final String emptyText;
-  final List<QueryDocumentSnapshot<Map<String, dynamic>>> requests;
-  final String currentUserId;
-  final bool submitting;
-  final void Function(QueryDocumentSnapshot<Map<String, dynamic>>) onAccept;
-  final void Function(QueryDocumentSnapshot<Map<String, dynamic>>) onDecline;
-  final bool incoming;
-  final bool accepted;
-  final void Function(String friendId)? onGift;
-
-  @override
-  Widget build(BuildContext context) => TreasureWindow(
-    title: title,
-    child: requests.isEmpty
-        ? Text(emptyText, style: const TextStyle(color: Color(0xFFE3D9AA), fontSize: 11))
-        : Column(
-            children: [
-              for (final request in requests)
-                _RequestRow(
-                  request: request,
-                  currentUserId: currentUserId,
-                  submitting: submitting,
-                  incoming: incoming,
-                  accepted: accepted,
-                  onGift: onGift,
-                  onAccept: () => onAccept(request),
-                  onDecline: () => onDecline(request),
-                ),
-            ],
-          ),
-  );
-}
-
-class _RequestRow extends StatelessWidget {
-  const _RequestRow({
-    required this.request,
-    required this.currentUserId,
-    required this.submitting,
-    required this.incoming,
-    required this.accepted,
-    this.onGift,
-    required this.onAccept,
-    required this.onDecline,
-  });
-
-  final QueryDocumentSnapshot<Map<String, dynamic>> request;
-  final String currentUserId;
-  final bool submitting;
-  final bool incoming;
-  final bool accepted;
-  final void Function(String friendId)? onGift;
-  final VoidCallback onAccept;
-  final VoidCallback onDecline;
-
-  @override
-  Widget build(BuildContext context) {
-    final data = request.data();
-    final isSender = data['senderId'] == currentUserId;
-    final name = isSender ? data['recipientName'] : data['senderName'];
-    final id = isSender ? data['recipientId'] : data['senderId'];
-    final friendId = id as String? ?? '';
-    final displayName = (name as String?)?.isNotEmpty == true
-        ? name as String
-        : 'Player';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          const Icon(Icons.person_outline, color: Color(0xFFD1C27E)),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(displayName, style: const TextStyle(color: Colors.white, fontSize: 11)),
-                Text(friendId, style: const TextStyle(color: Color(0xFFE3D9AA), fontSize: 8)),
-              ],
-            ),
-          ),
-          if (accepted)
-            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(currentUserId)
-                  .collection('dailyGifts')
-                  .doc(friendId)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                final lastSent = snapshot.data?.data()?['lastSentAt'];
-                final ready = lastSent is! Timestamp ||
-                    DateTime.now().difference(lastSent.toDate()) >=
-                        const Duration(days: 1);
-                return TextButton(
-                  onPressed: submitting || !ready || onGift == null || friendId.isEmpty
-                      ? null
-                      : () => onGift!(friendId),
-                  child: Text(
-                    ready ? 'GIFT 10' : 'SENT',
-                    style: const TextStyle(fontSize: 8),
-                  ),
-                );
-              },
-            )
-          else if (incoming) ...[
-            TextButton(
-              onPressed: submitting ? null : onAccept,
-              child: const Text('ACCEPT', style: TextStyle(fontSize: 8)),
-            ),
-            TextButton(
-              onPressed: submitting ? null : onDecline,
-              child: const Text('DECLINE', style: TextStyle(fontSize: 8)),
-            ),
-          ] else
-            const Text('PENDING', style: TextStyle(color: Color(0xFFE3D9AA), fontSize: 8)),
-        ],
-      ),
-    );
-  }
-}
-
-class _PlayerResult extends StatelessWidget {
-  const _PlayerResult({
-    required this.name,
-    required this.id,
-    required this.submitting,
-    required this.onSend,
-  });
-
-  final String name;
-  final String id;
-  final bool submitting;
-  final VoidCallback onSend;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      const Icon(Icons.person_outline, color: Color(0xFFD1C27E)),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(name, style: const TextStyle(color: Colors.white, fontSize: 12)),
-            Text(id, style: const TextStyle(color: Color(0xFFE3D9AA), fontSize: 8)),
-          ],
-        ),
-      ),
-      TextButton(
-        onPressed: submitting ? null : onSend,
-        child: Text(submitting ? 'SENDING...' : 'REQUEST', style: const TextStyle(fontSize: 10)),
-      ),
-    ],
-  );
 }

@@ -89,7 +89,7 @@ class CameraService implements CameraServiceContract {
         enableTracking: true,
       );
     } catch (_) {
-      // The preview and capture remain usable if the optional model fails.
+
     }
     classifierError = null;
     try {
@@ -98,7 +98,7 @@ class CameraService implements CameraServiceContract {
       classifierError = error.toString();
       debugPrint('Letter classifier failed to load: $error');
       debugPrintStack(stackTrace: stackTrace);
-      // Keep the hand landmark overlay available if letter recognition fails.
+
     }
     await _startHandDetection(onHands);
   }
@@ -224,7 +224,7 @@ class CameraService implements CameraServiceContract {
             _stabilizePrediction(letter, handDetected: results.isNotEmpty),
           );
         } catch (_) {
-          // Ignore bad frames so they do not interrupt the preview.
+
         } finally {
           _isProcessingFrame = false;
         }

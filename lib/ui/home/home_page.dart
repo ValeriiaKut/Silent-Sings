@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:handle_hero/ui/home/friends_page.dart';
+import 'package:handle_hero/ui/home/home_widgets/home_tab_placeholder.dart';
+import 'package:handle_hero/ui/home/home_widgets/statue_camera_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:handle_hero/bloc/home/home_bloc.dart';
 import 'package:handle_hero/bloc/home/home_event.dart';
@@ -227,7 +229,7 @@ class _HomePageState extends State<HomePage> {
                           Positioned(
                             left: 10,
                             top: 420,
-                            child: _StatueCameraButton(
+                            child: StatueCameraButton(
                               onTap: () =>
                                   _openCamera(context, challengeIndex: 0),
                             ),
@@ -235,7 +237,7 @@ class _HomePageState extends State<HomePage> {
                           Positioned(
                             left: 10,
                             top: 1150,
-                            child: _StatueCameraButton(
+                            child: StatueCameraButton(
                               onTap: () =>
                                   _openCamera(context, challengeIndex: 1),
                             ),
@@ -243,7 +245,7 @@ class _HomePageState extends State<HomePage> {
                           Positioned(
                             left: 10,
                             top: 1890,
-                            child: _StatueCameraButton(
+                            child: StatueCameraButton(
                               onTap: () =>
                                   _openCamera(context, challengeIndex: 2),
                             ),
@@ -288,7 +290,7 @@ class _HomePageState extends State<HomePage> {
                 userId: widget.userId,
                 onLogout: widget.onLogout,
               )
-            : _HomeTabPlaceholder(
+            : HomeTabPlaceholder(
                 title: switch (_selectedTab) {
                   0 => 'FRIENDS',
                   3 => 'SANCTUARY OF SIGNS',
@@ -461,51 +463,4 @@ class _PixelTabIconPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _PixelTabIconPainter oldDelegate) =>
       oldDelegate.pattern != pattern || oldDelegate.color != color;
-}
-
-class _HomeTabPlaceholder extends StatelessWidget {
-  const _HomeTabPlaceholder({required this.title, required this.icon});
-
-  final String title;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Image.asset(MyImages.background, fit: BoxFit.cover),
-        Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: TreasureWindow(
-                title: title,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 18),
-                  child: Icon(icon, size: 64, color: const Color(0xFFD1C27E)),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _StatueCameraButton extends StatelessWidget {
-  const _StatueCameraButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Image.asset(MyImages.statue, width: 400),
-    );
-  }
 }
