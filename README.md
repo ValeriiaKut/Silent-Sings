@@ -169,3 +169,11 @@ firebase_test/     # Firebase Emulator tests
 ## License
 
 This repository does not currently specify a public license. Add a license before redistributing the code or assets.
+
+## Views
+<img width="1080" height="2400" alt="image" src="https://github.com/user-attachments/assets/6845b5a2-39e0-422d-8537-77d7241a092f" />
+<img width="1080" height="2400" alt="image" src="https://github.com/user-attachments/assets/568d13e4-09b3-42f2-a22b-6458b6813a17" />
+
+
+
+
