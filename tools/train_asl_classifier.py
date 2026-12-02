@@ -9,29 +9,27 @@ import numpy as np
 import tensorflow as tf
 from sklearn.model_selection import train_test_split
 
-PROJECT_DIR = Path(__file__).resolve().parents[1]  # Корень Flutter-проекта
-DATA_DIR = PROJECT_DIR / "ImagePro"  # Папка с датасетом внутри проекта
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_DIR = PROJECT_DIR / "ImagePro"
 KERAS_PATH = PROJECT_DIR / "trained_model/asl_landmarks.keras"
 MODEL_PATH = PROJECT_DIR / "assets/model.tflite"
 TASK_MODEL_PATH = PROJECT_DIR / "assets/hand_landmarker.task"
 
-LETTERS = list("ABCDEFGHIJKLMNOPQRSTUVWXY")  # Классы от A до Y, без Z
-FEATURE_COUNT = 42  # 21 ключевая точка * 2 координаты (x, y) = 42
+LETTERS = list("ABCDEFGHIJKLMNOPQRSTUVWXY")
+FEATURE_COUNT = 42  # 21  * 2  (x, y) = 42
 SEED = 42
 
 
 def download_task_model():
-    """Скачивает официальную модель HandLandmarker от Google, если её еще нет."""
+    # Download HandLandmarker model
     if not TASK_MODEL_PATH.exists():
         TASK_MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
-        print("Скачивается модель hand_landmarker.task для MediaPipe...")
         url = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
         urllib.request.urlretrieve(url, TASK_MODEL_PATH)
-        print("Модель успешно скачана!")
+        print("Model is downloaded")
 
 
 def normalize_landmarks(landmarks, handedness):
-    """Match landmarkFeatures() in lib/data/letter_landmark_features.dart."""
     points = np.asarray([[point.x, point.y] for point in landmarks], dtype=np.float32)
     wrist = points[0].copy()
     points -= wrist
@@ -47,17 +45,17 @@ def normalize_landmarks(landmarks, handedness):
 def main():
     if not DATA_DIR.is_dir():
         raise FileNotFoundError(
-            f"Папка с датасетом не найдена: {DATA_DIR}\n"
-            f"Убедитесь, что папка 'ImagePro' находится прямо внутри папки проекта ({PROJECT_DIR})."
+            f"Dataset folder not found: {DATA_DIR}\n"
+            f"Make sure the 'ImagePro' folder is located directly inside the project directory ({PROJECT_DIR})."
         )
 
     actual_classes = sorted(path.name for path in DATA_DIR.iterdir() if path.is_dir())
     if actual_classes != LETTERS:
         raise ValueError(
-            f"ImagePro должна содержать папки классов {LETTERS}; найдено: {actual_classes}"
+            f"ImagePro must contain class folders {LETTERS}; found: {actual_classes}"
         )
 
-    # Скачиваем файл модели .task для нового MediaPipe
+    # Download the .task model file for the new MediaPipe API
     download_task_model()
 
     features = []
@@ -65,7 +63,7 @@ def main():
     skipped = 0
     image_extensions = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 
-    # Настройка детектора через новый MediaPipe Tasks API
+    # Configure detector using the new MediaPipe Tasks API
     base_options = python.BaseOptions(model_asset_path=str(TASK_MODEL_PATH))
     options = vision.HandLandmarkerOptions(
         base_options=base_options,
@@ -92,7 +90,6 @@ def main():
                     continue
                 rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 
-                # Конвертация в формат mp.Image для нового API
                 mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
                 result = detector.detect(mp_image)
 
@@ -115,18 +112,18 @@ def main():
                 features.append(vector)
                 labels.append(label)
                 accepted += 1
-            print(f"{letter}: {accepted}/{len(paths)} изображений обработано")
+            print(f"{letter}: {accepted}/{len(paths)} images processed")
 
     if not features:
-        raise RuntimeError("Не удалось извлечь ключевые точки ни из одной картинки в ImagePro.")
+        raise RuntimeError("Could not extract landmarks from any image in ImagePro.")
 
     x = np.asarray(features, dtype=np.float32)
     y = np.asarray(labels, dtype=np.int32)
     counts = np.bincount(y, minlength=len(LETTERS))
     if np.any(counts < 2):
         missing = [LETTERS[i] for i, count in enumerate(counts) if count < 2]
-        raise ValueError(f"Нужно как минимум 2 примера на каждый класс: {missing}")
-    print(f"Всего векторов: {len(x)}; пропущено изображений: {skipped}")
+        raise ValueError(f"At least 2 samples are required for each class: {missing}")
+    print(f"Total vectors: {len(x)}; skipped images: {skipped}")
 
     x_train, x_val, y_train, y_val = train_test_split(
         x,
@@ -200,14 +197,14 @@ def main():
 
     if input_shape != expected_input or output_shapes != expected_outputs:
         raise ValueError(
-            f"Экспортированная модель имеет input {input_shape} и outputs {output_shapes}; "
-            f"ожидалось input {expected_input} и outputs {expected_outputs}."
+            f"Exported model has input {input_shape} and outputs {output_shapes}; "
+            f"expected input {expected_input} and outputs {expected_outputs}."
         )
 
     MODEL_PATH.write_bytes(tflite_model)
     print(
-        f"Модель успешно сохранена в {MODEL_PATH}; input {input_shape}, outputs {output_shapes}; "
-        f"порядок классов: {''.join(LETTERS)}"
+        f"Model successfully saved to {MODEL_PATH}; input {input_shape}, outputs {output_shapes}; "
+        f"class order: {''.join(LETTERS)}"
     )
 
 

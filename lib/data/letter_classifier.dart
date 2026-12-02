@@ -5,7 +5,6 @@ import 'package:flutter_litert/native.dart'
 import 'package:hand_detection/hand_detection.dart' as hand;
 import 'package:handle_hero/data/letter_landmark_features.dart';
 
-/// Runs the A–Y landmark classifier exported by train_asl_classifier.py.
 class LetterClassifier {
   LetterClassifier._({
     required Interpreter interpreter,
@@ -80,8 +79,6 @@ class LetterClassifier {
     }
     if (ordered.any((landmark) => landmark == null)) return null;
 
-    // Must stay in sync with normalize_landmarks() in the training script.
-    // MediaPipe training points are normalized to [0, 1] per image axis.
     return landmarkFeatures(
       [for (final point in ordered) point!.x / detectedHand.imageWidth],
       [for (final point in ordered) point!.y / detectedHand.imageHeight],

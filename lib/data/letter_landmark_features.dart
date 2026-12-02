@@ -7,8 +7,7 @@ const letterClassCount = letterClasses.length;
 
 const _minPalmScale = 1e-5;
 
-/// Wrist origin, palm-scale XY, left-hand X flip. Matches
-/// `normalize_landmarks()` in `tools/train_asl_classifier.py`.
+
 Float32List? landmarkFeatures(
   List<double> xs,
   List<double> ys, {

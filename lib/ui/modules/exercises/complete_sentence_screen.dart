@@ -10,13 +10,14 @@ import 'package:handle_hero/bloc/level/level_state.dart';
 import 'package:handle_hero/data/module_catalog.dart';
 import 'package:handle_hero/data/sentence_activities.dart';
 import 'package:handle_hero/models/models.dart';
-import 'package:handle_hero/ui/modules/module1/level_one/level_overview_screen.dart';
+import 'package:handle_hero/ui/modules/overview/level_overview_screen.dart';
 import 'package:handle_hero/utils/my_images.dart';
 import 'package:handle_hero/widgets/answer_result_dialog.dart';
 import 'package:handle_hero/widgets/letter_sign.dart';
 import 'package:handle_hero/widgets/lives_bar.dart';
 import 'package:handle_hero/widgets/module_completion_dialog.dart';
 import 'package:handle_hero/widgets/out_of_lives_dialog.dart';
+import 'package:handle_hero/widgets/treasure_ui.dart';
 
 class CompleteSentenceScreen extends StatelessWidget {
   const CompleteSentenceScreen({super.key, required this.moduleIndex});
@@ -41,6 +42,8 @@ class _Ex4View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final safeTop = MediaQuery.paddingOf(context).top;
+
     return MultiBlocListener(
       listeners: [
         BlocListener<LevelBloc, LevelState>(
@@ -90,7 +93,7 @@ class _Ex4View extends StatelessWidget {
               child: Image.asset(MyImages.background, fit: BoxFit.cover),
             ),
             LevelHeader(
-              top: 0,
+              top: safeTop + 4,
               onBack: () {
                 Navigator.pushReplacement(
                   context,
@@ -100,14 +103,14 @@ class _Ex4View extends StatelessWidget {
                 );
               },
             ),
-            const Positioned(
-              top: 55,
+            Positioned(
+              top: safeTop + 64,
               left: 16,
               right: 16,
-              child: Column(
+              child: const Column(
                 children: [
                   _OutlinedText(
-                    text: 'COMPLETE THE SENTENCE',
+                    text: 'RESTORE THE INSCRIPTION',
                     fontSize: 18,
                   ),
                   SizedBox(height: 10),
@@ -128,7 +131,7 @@ class _Ex4View extends StatelessWidget {
                   if (question == null) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: const Color(0xFFFFE9A8),
+                        color: const Color(0xFFE3D9AA),
                       ),
                     );
                   }
@@ -150,33 +153,28 @@ class _Ex4View extends StatelessWidget {
                             value:
                                 (state.questionIndex + 1) /
                                 state.questions.length,
-                            backgroundColor: const Color(0xFF6B3E26),
-                            color: const Color(0xFFFFD166),
+                            backgroundColor: const Color(0xFF414536),
+                            color: const Color(0xFFD1C27E),
                           ),
                         ),
                         Expanded(
                           child: Center(
                             child: Transform.translate(
-                              offset: const Offset(0, -55),
+                              offset: const Offset(0, 10),
                               child: ConstrainedBox(
                                 constraints: const BoxConstraints(maxWidth: 560),
                                 child: SizedBox(
                                   width: double.infinity,
-                                  child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 28,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF382630),
-                                    border: Border.all(
-                                      color: const Color(0xFF817B6B),
-                                      width: 4,
-                                    ),
-                                  ),
-                                    child: _sentenceText(
-                                      question,
-                                      revealAnswer: state.isCorrect == true,
+                                  child: TreasureWindow(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 18,
+                                        vertical: 18,
+                                      ),
+                                      child: _sentenceText(
+                                        question,
+                                        revealAnswer: state.isCorrect == true,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -231,9 +229,9 @@ class _Ex4View extends StatelessWidget {
     final mistakes = context.read<LevelBloc>().state.mistakes;
     final reward = switch (mistakes) {
       0 => 20,
-      1 => 10,
-      2 => 15,
-      _ => 0,
+      1 => 15,
+      2 => 10,
+      _ => 5,
     };
     context.read<HomeBloc>().add(CoinsEarned(reward));
     showModuleCompletionDialog(
@@ -254,13 +252,13 @@ class _Ex4View extends StatelessWidget {
       height: 52,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: const Color(0xFF9A5737),
-        border: Border.all(color: const Color(0xFF28202A), width: 4),
+        color: const Color(0xFF617347),
+        border: Border.all(color: const Color(0xFF25291F), width: 4),
       ),
       child: Text(
         revealAnswer ? question.letter.toLowerCase() : '?',
         style: const TextStyle(
-          color: const Color(0xFFFFE8B2),
+          color: const Color(0xFFE3D9AA),
           fontSize: 28,
           fontWeight: FontWeight.w900,
         ),
@@ -269,7 +267,7 @@ class _Ex4View extends StatelessWidget {
     return Text.rich(
       TextSpan(
         style: const TextStyle(
-          color: const Color(0xFFFFE8B2),
+          color: const Color(0xFFE3D9AA),
           fontSize: 24,
           fontWeight: FontWeight.w800,
           height: 1.45,
@@ -322,7 +320,7 @@ class _OutlinedText extends StatelessWidget {
   const _OutlinedText({
     required this.text,
     required this.fontSize,
-    this.color = const Color(0xFFFFE8B2),
+    this.color = const Color(0xFFE3D9AA),
   });
 
   final String text;

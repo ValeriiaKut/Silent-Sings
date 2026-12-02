@@ -19,6 +19,10 @@ dependencies:
   hand_detection: ^4.1.0
   flutter_litert: ^3.9.4
   image: ^4.8.0
+  firebase_core: ^5.1.0
+  firebase_auth: ^7.0.1
+  shared_preferences: ^2.5.6
+  cloud_firestore: ^7.1.0
 
 hooks:
   user_defines:
@@ -46,6 +50,8 @@ flutter_native_splash:
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
   flutter_lints: ^6.0.0

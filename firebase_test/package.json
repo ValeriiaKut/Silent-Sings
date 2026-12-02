@@ -1,0 +1,13 @@
+{
+  "name": "handle-hero-firebase-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "test:emulator": "firebase emulators:exec --only auth,firestore --project demo-handlehero \"npm test\""
+  },
+  "devDependencies": {
+    "firebase": "^12.0.0",
+    "firebase-tools": "^14.19.0"
+  }
+}
